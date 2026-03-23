@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Duende da Sorte</title>
+    <meta name="theme-color" content="#10b981">
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --text-secondary: #666666;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --success: #22c55e;
+            --success-hover: #16a34a;
+            --ball-par: #3b82f6;
+            --ball-impar: #10b981;
+            --ball-text: #ffffff;
+            --border-light: #ffffff;
+            --border-dark: #94a3b8;
+            --shadow: 0 10px 30px rgba(0,0,0,0.2);
+            --gold: #fbbf24;
+        }
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --primary: #34d399;
+            --primary-hover: #10b981;
+            --success: #4ade80;
+            --success-hover: #22c55e;
+            --ball-par: #60a5fa;
+            --ball-impar: #34d399;
+            --ball-text: #0f172a;
+            --border-light: #334155;
+            --border-dark: #0f172a;
+            --shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 15px;
+        }
+        .container {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            transition: background 0.3s;
+            border: 4px solid;
+            border-color: var(--border-light) var(--border-dark) var(--border-dark) var(--border-light);
+            position: relative;
+        }
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            border-radius: 24px;
+            border: 4px solid;
+            border-color: var(--border-dark) var(--border-light) var(--border-light) var(--border-dark);
+            z-index: -1;
+            pointer-events: none;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 3px ridge var(--border-dark);
+        }
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0 auto;
+        }
+        .logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 3px ridge var(--border-dark);
+        }
+        .app-name {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            letter-spacing: 1px;
+        }
+        .settings {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .setting-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-color);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            border: 2px groove var(--border-dark);
+        }
+        select, button.small {
+            padding: 6px 12px;
+            border: 2px groove var(--border-dark);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .result-box {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+            min-height: 70px;
+            padding: 20px;
+            background: var(--bg-color);
+            border-radius: 15px;
+            border: 3px ridge var(--border-dark);
+        }
+        .ball {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3), inset 0 -3px 8px rgba(0,0,0,0.2), inset 0 3px 8px rgba(255,255,255,0.3);
+            border: 2px ridge rgba(255,255,255,0.3);
+            color: var(--ball-text);
+        }
+        .ball.par {
+            background: linear-gradient(135deg, var(--ball-par) 0%, #2563eb 100%);
+        }
+        .ball.impar {
+            background: linear-gradient(135deg, var(--ball-impar) 0%, #059669 100%);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .btn {
+            flex: 1;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border: 3px groove var(--border-dark);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--success) 0%, var(--primary) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .btn-primary:hover { 
+            background: linear-gradient(135deg, var(--success-hover) 0%, var(--primary-hover) 100%);
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--gold) 0%, #f59e0b 100%);
+            color: #1e293b;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .btn-secondary:hover { 
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px groove var(--border-dark);
+            color: var(--text-color);
+        }
+        .btn-outline:hover { background: var(--bg-color); }
+        .history-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 3px ridge var(--border-dark);
+            text-align: left;
+        }
+        .history-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .history-item {
+            background: var(--bg-color);
+            padding: 10px 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            border: 2px groove var(--border-dark);
+        }
+        .history-numbers {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .history-numbers span {
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 2px ridge rgba(255,255,255,0.3);
+            color: white;
+        }
+        .history-numbers span.par {
+            background: linear-gradient(135deg, var(--ball-par) 0%, #2563eb 100%);
+        }
+        .history-numbers span.impar {
+            background: linear-gradient(135deg, var(--ball-impar) 0%, #059669 100%);
+        }
+        .history-time {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin-left: 10px;
+            white-space: nowrap;
+        }
+        .footer {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 2px groove var(--border-dark);
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .footer span {
+            color: var(--gold);
+            font-weight: 700;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            border: 2px ridge rgba(255,255,255,0.3);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .theme-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--card-bg);
+            border: 3px groove var(--border-dark);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            color: var(--text-color);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+        }
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+        @media (max-width: 400px) {
+            .container { padding: 20px 15px; }
+            .logo { width: 60px; height: 60px; }
+            .app-name { font-size: 22px; }
+            .ball { width: 40px; height: 40px; font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Alternar tema">🌓</button>
+    
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <img src="logo.png" alt="Duende da Sorte" class="logo">
+                <h1 class="app-name">Duende da Sorte</h1>
+            </div>
+        </div>
+        
+        <div class="settings">
+            <div class="setting-group">
+                <label for="quantity">Sortear:</label>
+                <select id="quantity" onchange="updateMaxInfo()">
+                    <option value="10">10 números</option>
+                    <option value="12">12 números</option>
+                    <option value="15" selected>15 números</option>
+                    <option value="18">18 números</option>
+                    <option value="20">20 números</option>
+                </select>
+            </div>
+            <div class="setting-group" style="font-size: 12px; color: var(--text-secondary);">
+                de 01 a 25
+            </div>
+        </div>
+        
+        <div class="result-box" id="resultado">
+            <p style="color: var(--text-secondary); width: 100%; font-size: 14px;">
+                🍀 Pressione o botão para sortear
+            </p>
+        </div>
+        
+        <div class="actions">
+            <button class="btn btn-primary" onclick="realizarSorteio()">
+                🎲 Sortear
+            </button>
+            <button class="btn btn-secondary" onclick="copiarResultado()" id="btnCopiar" disabled>
+                📋 Copiar
+            </button>
+        </div>
+        
+        <div class="history-section">
+            <div class="history-title">
+                <span>📊 Histórico</span>
+                <button class="btn-outline small" onclick="limparHistorico()" style="padding: 4px 10px; font-size: 12px;">
+                    Limpar
+                </button>
+            </div>
+            <div class="history-list" id="historicoLista">
+                <p style="color: var(--text-secondary); font-size: 13px; text-align: center;">
+                    Nenhum sorteio ainda
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            © 2026 <span>Matheus S. Alves</span> - Todos os direitos reservados
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">Copiado para a área de transferência!</div>
+
+    <script>
+        const TOTAL_NUMEROS = 25;
+        let ultimoResultado = [];
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            carregarTema();
+            carregarHistorico();
+            updateMaxInfo();
+        });
+        
+        function realizarSorteio() {
+            const quantidade = parseInt(document.getElementById('quantity').value);
+            
+            let numeros = [];
+            for (let i = 1; i <= TOTAL_NUMEROS; i++) {
+                numeros.push(i);
+            }
+
+            for (let i = numeros.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [numeros[i], numeros[j]] = [numeros[j], numeros[i]];
+            }
+
+            let sorteados = numeros.slice(0, quantidade);
+            sorteados.sort((a, b) => a - b);
+            
+            ultimoResultado = sorteados;
+            
+            const caixaResultado = document.getElementById('resultado');
+            caixaResultado.innerHTML = '';
+            
+            sorteados.forEach((num, index) => {
+                setTimeout(() => {
+                    let formato = num < 10 ? '0' + num : num;
+                    let bola = document.createElement('div');
+                    bola.className = 'ball ' + (num % 2 === 0 ? 'par' : 'impar');
+                    bola.innerText = formato;
+                    caixaResultado.appendChild(bola);
+                    
+                    if (index === 0) tocarSom();
+                }, index * 50);
+            });
+            
+            document.getElementById('btnCopiar').disabled = false;
+            salvarNoHistorico(sorteados);
+        }
+        
+        function copiarResultado() {
+            if (ultimoResultado.length === 0) return;
+            
+            const texto = ultimoResultado
+                .map(n => n < 10 ? '0' + n : n)
+                .join(' - ');
+            
+            navigator.clipboard.writeText(texto).then(() => {
+                mostrarToast('✅ Copiado: ' + texto);
+            }).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = texto;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                mostrarToast('✅ Copiado!');
+            });
+        }
+        
+        function salvarNoHistorico(numeros) {
+            let historico = JSON.parse(localStorage.getItem('sorteioHistorico') || '[]');
+            
+            const registro = {
+                numeros: numeros,
+                horario: new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})
+            };
+            
+            historico.unshift(registro);
+            if (historico.length > 10) historico.pop();
+            
+            localStorage.setItem('sorteioHistorico', JSON.stringify(historico));
+            carregarHistorico();
+        }
+        
+        function carregarHistorico() {
+            const lista = document.getElementById('historicoLista');
+            let historico = JSON.parse(localStorage.getItem('sorteioHistorico') || '[]');
+            
+            if (historico.length === 0) {
+                lista.innerHTML = '<p style="color: var(--text-secondary); font-size: 13px; text-align: center;">Nenhum sorteio ainda</p>';
+                return;
+            }
+            
+            lista.innerHTML = historico.map(item => {
+                const numsFormatados = item.numeros.map(n => {
+                    const formato = n < 10 ? '0' + n : n;
+                    const classe = n % 2 === 0 ? 'par' : 'impar';
+                    return `<span class="${classe}">${formato}</span>`;
+                });
+                return `
+                    <div class="history-item">
+                        <div class="history-numbers">
+                            ${numsFormatados.join('')}
+                        </div>
+                        <span class="history-time">${item.horario}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function limparHistorico() {
+            if (confirm('Limpar todo o histórico de sorteios?')) {
+                localStorage.removeItem('sorteioHistorico');
+                carregarHistorico();
+                mostrarToast('🗑️ Histórico limpo');
+            }
+        }
+        
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('sorteioTema', next);
+        }
+        
+        function carregarTema() {
+            const saved = localStorage.getItem('sorteioTema');
+            if (saved) {
+                document.documentElement.setAttribute('data-theme', saved);
+            } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        }
+        
+        function tocarSom() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 800;
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.15);
+            } catch(e) {}
+        }
+        
+        function mostrarToast(mensagem) {
+            const toast = document.getElementById('toast');
+            toast.innerText = mensagem;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+        
+        function updateMaxInfo() {}
+    </script>
+</body>
+</html>
